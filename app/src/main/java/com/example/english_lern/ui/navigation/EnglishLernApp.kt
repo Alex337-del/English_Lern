@@ -1,5 +1,8 @@
 package com.example.english_lern.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -63,12 +66,16 @@ fun EnglishLernApp(
             navController = navController,
             startDestination = AppDestination.AddWord.route,
             modifier = Modifier.padding(innerPadding),
+            enterTransition = { fadeIn(tween(220)) },
+            exitTransition = { fadeOut(tween(220)) },
+            popEnterTransition = { fadeIn(tween(220)) },
+            popExitTransition = { fadeOut(tween(220)) },
         ) {
             composable(AppDestination.AddWord.route) {
                 AddWordScreen(viewModel = viewModel)
             }
             composable(AppDestination.Practice.route) {
-                PracticeScreen()
+                PracticeScreen(viewModel = viewModel)
             }
             composable(AppDestination.Words.route) {
                 WordsScreen(words = uiState.words)

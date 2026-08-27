@@ -1,8 +1,11 @@
 package com.example.english_lern.viewModels
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.english_lern.data.WordData
+import com.example.english_lern.repositories.WordsRepository
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,18 +28,26 @@ sealed interface AddWordEvent {
     data class ShowMessage(val message: String) : AddWordEvent
 }
 
-class NewWordViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(AddWordUiState())
+class NewWordViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = WordsRepository(application)
+
+    private val _uiState = MutableStateFlow(
+        AddWordUiState(words = repository.loadPrefs())
+    )
+
     val uiState: StateFlow<AddWordUiState> = _uiState.asStateFlow()
+
 
     private val _events = MutableSharedFlow<AddWordEvent>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
+
     val events: SharedFlow<AddWordEvent> = _events.asSharedFlow()
 
-    private var nextId = 1L
+    private var nextId = (_uiState.value.words.maxOfOrNull { it.id } ?: 0L) + 1L
 
+    // получаем настройки
     fun onWordChange(value: String) {
         _uiState.update { it.copy(word = value, wordError = null) }
     }
@@ -80,8 +91,10 @@ class NewWordViewModel : ViewModel() {
                 words = it.words + newWord,
             )
         }
+        repository.savePrefs(_uiState.value.words)
         viewModelScope.launch {
             _events.emit(AddWordEvent.ShowMessage("Слово добавлено"))
         }
     }
+
 }
