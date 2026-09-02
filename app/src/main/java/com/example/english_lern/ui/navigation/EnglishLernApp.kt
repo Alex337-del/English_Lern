@@ -23,6 +23,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.english_lern.ui.addword.AddWordScreen
 import com.example.english_lern.ui.practice.PracticeScreen
+import com.example.english_lern.ui.testScreen.TestScreen
 import com.example.english_lern.ui.words.WordsScreen
 import com.example.english_lern.viewModels.NewWordViewModel
 
@@ -79,6 +80,9 @@ fun EnglishLernApp(
             }
             composable(AppDestination.Words.route) {
                 WordsScreen(words = uiState.words)
+            }
+            composable( AppDestination.Test.route) {
+                TestScreen("Тестовый экран")
             }
 
         }

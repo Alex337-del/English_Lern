@@ -31,7 +31,12 @@ sealed class AppDestination(
         title = "Все слова",
         iconRes = R.drawable.outline_adb_24,
     )
+    data object Test : AppDestination(
+        route = "test",
+        title = "Проверка",
+        iconRes =  R.drawable.baseline_home_24,
+    )
     companion object {
-        val bottomBarItems: List<AppDestination> = listOf(AddWord, Practice, Words)
+        val bottomBarItems: List<AppDestination> = listOf(AddWord, Practice, Words, Test)
     }
 }
