@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -23,13 +22,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.english_lern.ui.addword.AddWordScreen
 import com.example.english_lern.ui.practice.PracticeScreen
-import com.example.english_lern.ui.testScreen.TestScreen
 import com.example.english_lern.ui.words.WordsScreen
 import com.example.english_lern.viewModels.NewWordViewModel
+import com.example.english_lern.viewModels.PracticeViewModel
 
 @Composable
 fun EnglishLernApp(
     viewModel: NewWordViewModel = viewModel(),
+    practiceViewModel: PracticeViewModel = viewModel(),
     navController: NavHostController = rememberNavController(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -53,7 +53,7 @@ fun EnglishLernApp(
                         },
                         icon = {
                             Icon(
-                                painter = painterResource(destination.iconRes),
+                                imageVector = destination.icon,
                                 contentDescription = destination.title,
                             )
                         },
@@ -76,15 +76,14 @@ fun EnglishLernApp(
                 AddWordScreen(viewModel = viewModel)
             }
             composable(AppDestination.Practice.route) {
-                PracticeScreen(viewModel = viewModel)
+                PracticeScreen(viewModel = practiceViewModel)
             }
             composable(AppDestination.Words.route) {
-                WordsScreen(words = uiState.words)
+                WordsScreen(
+                    words = uiState.words,
+                    onDelete = viewModel::deleteWord,
+                )
             }
-            composable( AppDestination.Test.route) {
-                TestScreen("Тестовый экран")
-            }
-
         }
     }
 }

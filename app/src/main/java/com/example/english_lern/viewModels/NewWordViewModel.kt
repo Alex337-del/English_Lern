@@ -2,7 +2,6 @@ package com.example.english_lern.viewModels
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.english_lern.data.WordData
 import com.example.english_lern.repositories.WordsRepository
@@ -29,25 +28,25 @@ sealed interface AddWordEvent {
 }
 
 class NewWordViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = WordsRepository(application)
+    private val repository = WordsRepository.getInstance(application)
 
-    private val _uiState = MutableStateFlow(
-        AddWordUiState(words = repository.loadPrefs())
-    )
-
+    private val _uiState = MutableStateFlow(AddWordUiState())
     val uiState: StateFlow<AddWordUiState> = _uiState.asStateFlow()
-
 
     private val _events = MutableSharedFlow<AddWordEvent>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
-
     val events: SharedFlow<AddWordEvent> = _events.asSharedFlow()
 
-    private var nextId = (_uiState.value.words.maxOfOrNull { it.id } ?: 0L) + 1L
+    init {
+        viewModelScope.launch {
+            repository.words.collect { words ->
+                _uiState.update { it.copy(words = words) }
+            }
+        }
+    }
 
-    // получаем настройки
     fun onWordChange(value: String) {
         _uiState.update { it.copy(word = value, wordError = null) }
     }
@@ -61,8 +60,8 @@ class NewWordViewModel(application: Application) : AndroidViewModel(application)
         val word = current.word.trim()
         val translation = current.translation.trim()
 
-        val wordError = if (word.isBlank()) "Введите слово" else null
-        val translationError = if (translation.isBlank()) "Введите перевод" else null
+        val wordError = if (word.isBlank()) "Введите слово на английском" else null
+        val translationError = if (translation.isBlank()) "Введите перевод на русском" else null
 
         if (wordError != null || translationError != null) {
             _uiState.update {
@@ -71,30 +70,21 @@ class NewWordViewModel(application: Application) : AndroidViewModel(application)
             return
         }
 
-        val isDuplicate = current.words.any { saved ->
-            saved.word.equals(word, ignoreCase = true)
-        }
-        if (isDuplicate) {
+        if (repository.exists(word)) {
             _events.tryEmit(AddWordEvent.ShowMessage("Такое слово уже есть"))
             return
         }
 
-        val newWord = WordData(
-            id = nextId++,
-            word = word,
-            translation = translation,
-        )
+        repository.add(english = word, russian = translation)
         _uiState.update {
-            it.copy(
-                word = "",
-                translation = "",
-                words = it.words + newWord,
-            )
+            it.copy(word = "", translation = "", wordError = null, translationError = null)
         }
-        repository.savePrefs(_uiState.value.words)
         viewModelScope.launch {
             _events.emit(AddWordEvent.ShowMessage("Слово добавлено"))
         }
     }
 
+    fun deleteWord(id: Long) {
+        repository.delete(id)
+    }
 }

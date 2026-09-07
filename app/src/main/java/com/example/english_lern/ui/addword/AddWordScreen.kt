@@ -1,17 +1,24 @@
 package com.example.english_lern.ui.addword
 
-import android.content.Context.MODE_PRIVATE
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -21,9 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -32,7 +37,6 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.english_lern.ui.theme.English_LernTheme
 import com.example.english_lern.viewModels.AddWordEvent
@@ -46,7 +50,6 @@ fun AddWordScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -79,91 +82,140 @@ fun AddWordContent(
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val learned = uiState.words.count { it.isLearned }
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
-        Headers("Добавление новых слов")
-        Spacer(modifier = Modifier.height(200.dp))
-        EditableWord(
-            word = uiState.word,
-            translation = uiState.translation,
-            wordError = uiState.wordError,
-            translationError = uiState.translationError,
-            onWordChange = onWordChange,
-            onTranslationChange = onTranslationChange,
+        Text(
+            text = "Привет! 👋",
+            style = MaterialTheme.typography.headlineMedium,
         )
-        Spacer(
-            modifier = Modifier.height(24.dp)
+        Text(
+            text = "Пополним словарь? Добавьте слово на английском и его перевод.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        NewWord(onClick = onAddClick)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            StatCard(
+                emoji = "📖",
+                title = "В словаре",
+                value = uiState.words.size.toString(),
+                modifier = Modifier.weight(1f),
+            )
+            StatCard(
+                emoji = "⭐",
+                title = "Выучено",
+                value = learned.toString(),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                OutlinedTextField(
+                    value = uiState.word,
+                    onValueChange = onWordChange,
+                    label = { Text("Слово на английском 🇬🇧") },
+                    placeholder = { Text("например, apple") },
+                    isError = uiState.wordError != null,
+                    supportingText = uiState.wordError?.let { { Text(it) } },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = true,
+                        imeAction = ImeAction.Next,
+                        hintLocales = LocaleList(Locale("en")),
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = uiState.translation,
+                    onValueChange = onTranslationChange,
+                    label = { Text("Перевод на русском 🇷🇺") },
+                    placeholder = { Text("например, яблоко") },
+                    isError = uiState.translationError != null,
+                    supportingText = uiState.translationError?.let { { Text(it) } },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        autoCorrectEnabled = true,
+                        imeAction = ImeAction.Done,
+                        hintLocales = LocaleList(Locale("ru")),
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { onAddClick() }),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    onClick = onAddClick,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Text("Добавить слово ✚", fontSize = 16.sp)
+                }
+            }
+        }
+        Text(
+            text = "💡 Совет: добавьте 5–10 слов и переходите во вкладку «Игра» — так учить веселее!",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
 @Composable
-fun Headers(string: String) {
-    Text(
-        text = string,
-        fontSize = 26.sp,
-    )
-}
-
-@Composable
-fun EditableWord(
-    word: String,
-    translation: String,
-    wordError: String?,
-    translationError: String?,
-    onWordChange: (String) -> Unit,
-    onTranslationChange: (String) -> Unit,
+private fun StatCard(
+    emoji: String,
+    title: String,
+    value: String,
+    modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(
-            value = word,
-            onValueChange = onWordChange,
-            label = { Text("Новое слово на английском") },
-            isError = wordError != null,
-            supportingText = wordError?.let { { Text(it) } },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text,
-                capitalization = KeyboardCapitalization.None,
-                autoCorrectEnabled = true,
-                imeAction = ImeAction.Next,
-                hintLocales = LocaleList(Locale("en")),
-            ),
-            modifier = Modifier.fillMaxWidth(),
-
-        )
-        OutlinedTextField(
-            value = translation,
-            onValueChange = onTranslationChange,
-            label = { Text("Новый перевод") },
-            isError = translationError != null,
-            supportingText = translationError?.let { { Text(it) } },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text,
-                autoCorrectEnabled = true,
-                imeAction = ImeAction.Done,
-                hintLocales = LocaleList(Locale("ru")),
-            ),
-            modifier = Modifier.fillMaxWidth(),
-
-        )
-    }
-}
-
-@Composable
-fun NewWord(onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+        ),
     ) {
-        Text(text = "Добавить новое слово")
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Text(text = emoji, fontSize = 22.sp)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
     }
 }
 
