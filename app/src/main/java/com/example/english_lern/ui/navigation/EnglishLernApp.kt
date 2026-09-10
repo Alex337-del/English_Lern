@@ -22,13 +22,16 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.english_lern.ui.addword.AddWordScreen
 import com.example.english_lern.ui.practice.PracticeScreen
+import com.example.english_lern.ui.settings.SettingsScreen
 import com.example.english_lern.ui.words.WordsScreen
 import com.example.english_lern.viewModels.NewWordViewModel
 import com.example.english_lern.viewModels.PracticeViewModel
+import com.example.english_lern.viewModels.TestViewModel
 
 @Composable
 fun EnglishLernApp(
     viewModel: NewWordViewModel = viewModel(),
+    viewModelTest: TestViewModel = viewModel(),
     practiceViewModel: PracticeViewModel = viewModel(),
     navController: NavHostController = rememberNavController(),
 ) {
@@ -83,7 +86,12 @@ fun EnglishLernApp(
                     words = uiState.words,
                     onDelete = viewModel::deleteWord,
                 )
+
             }
+            composable(AppDestination.Settings.route) {
+                SettingsScreen(viewModel = viewModelTest)
+            }
+
         }
     }
 }
