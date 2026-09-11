@@ -19,6 +19,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -46,6 +47,7 @@ import com.example.english_lern.viewModels.NewWordViewModel
 @Composable
 fun AddWordScreen(
     viewModel: NewWordViewModel,
+    onOpenCamera: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -69,6 +71,7 @@ fun AddWordScreen(
             onWordChange = viewModel::onWordChange,
             onTranslationChange = viewModel::onTranslationChange,
             onAddClick = viewModel::addWord,
+            onOpenCamera = onOpenCamera,
             modifier = Modifier.padding(padding),
         )
     }
@@ -80,6 +83,7 @@ fun AddWordContent(
     onWordChange: (String) -> Unit,
     onTranslationChange: (String) -> Unit,
     onAddClick: () -> Unit,
+    onOpenCamera: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val learned = uiState.words.count { it.isLearned }
@@ -177,10 +181,19 @@ fun AddWordContent(
                 ) {
                     Text("Добавить слово ✚", fontSize = 16.sp)
                 }
+                OutlinedButton(
+                    onClick = onOpenCamera,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Text("Сканировать камерой 📷", fontSize = 16.sp)
+                }
             }
         }
         Text(
-            text = "💡 Совет: добавьте 5–10 слов и переходите во вкладку «Игра» — так учить веселее!",
+            text = "💡 Совет: наведите камеру на английский текст, выберите слова и сразу отправьте их в игру.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -228,6 +241,7 @@ private fun AddWordScreenPreview() {
             onWordChange = {},
             onTranslationChange = {},
             onAddClick = {},
+            onOpenCamera = {},
         )
     }
 }

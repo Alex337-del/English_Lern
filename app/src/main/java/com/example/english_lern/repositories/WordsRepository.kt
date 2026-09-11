@@ -27,7 +27,7 @@ class WordsRepository private constructor(context: Context) {
     fun add(english: String, russian: String): WordData {
         val item = WordData(
             id = nextId(),
-            word = english.trim(),
+            word = english.trim().lowercase(),
             translation = russian.trim(),
         )
         _words.update { it + item }

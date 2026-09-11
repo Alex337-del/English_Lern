@@ -21,8 +21,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.english_lern.ui.addword.AddWordScreen
+import com.example.english_lern.ui.camera.CameraTranslateScreen
 import com.example.english_lern.ui.practice.PracticeScreen
 import com.example.english_lern.ui.words.WordsScreen
+import com.example.english_lern.viewModels.CameraTranslateViewModel
 import com.example.english_lern.viewModels.NewWordViewModel
 import com.example.english_lern.viewModels.PracticeViewModel
 
@@ -30,6 +32,7 @@ import com.example.english_lern.viewModels.PracticeViewModel
 fun EnglishLernApp(
     viewModel: NewWordViewModel = viewModel(),
     practiceViewModel: PracticeViewModel = viewModel(),
+    cameraViewModel: CameraTranslateViewModel = viewModel(),
     navController: NavHostController = rememberNavController(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -73,7 +76,21 @@ fun EnglishLernApp(
             popExitTransition = { fadeOut(tween(220)) },
         ) {
             composable(AppDestination.AddWord.route) {
-                AddWordScreen(viewModel = viewModel)
+                AddWordScreen(
+                    viewModel = viewModel,
+                    onOpenCamera = {
+                        navController.navigate(AppDestination.Camera.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+            composable(AppDestination.Camera.route) {
+                CameraTranslateScreen(viewModel = cameraViewModel)
             }
             composable(AppDestination.Practice.route) {
                 PracticeScreen(viewModel = practiceViewModel)

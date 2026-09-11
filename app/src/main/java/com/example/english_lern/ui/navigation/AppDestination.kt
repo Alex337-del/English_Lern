@@ -3,6 +3,7 @@ package com.example.english_lern.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -15,6 +16,12 @@ sealed class AppDestination(
         route = "add_word",
         title = "Добавить",
         icon = Icons.Default.Add,
+    )
+
+    data object Camera : AppDestination(
+        route = "camera",
+        title = "Камера",
+        icon = Icons.Default.PhotoCamera,
     )
 
     data object Practice : AppDestination(
@@ -30,6 +37,6 @@ sealed class AppDestination(
     )
 
     companion object {
-        val bottomBarItems: List<AppDestination> = listOf(AddWord, Practice, Words)
+        val bottomBarItems: List<AppDestination> = listOf(AddWord, Camera, Practice, Words)
     }
 }
